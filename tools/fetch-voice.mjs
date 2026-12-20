@@ -25,7 +25,7 @@ const lines = [];
 for (let ci = 0; ci < SCRIPT.length; ci++) {
   for (let bi = 0; bi < SCRIPT[ci].beats.length; bi++) {
     const beat = SCRIPT[ci].beats[bi];
-    const sents = splitSentences(beat.vo);
+    const sents = beat.vo && beat.vo.trim() ? splitSentences(beat.vo) : [];
     for (let si = 0; si < sents.length; si++) {
       lines.push({ key: `${keyCiFor(SCRIPT[ci], ci)}-${bi}-${si}`, text: sents[si] });
     }

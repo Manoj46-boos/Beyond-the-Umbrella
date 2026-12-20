@@ -126,7 +126,7 @@ async function buildManifest(SCRIPT) {
   for (let ci = 0; ci < SCRIPT.length; ci++) {
     for (let bi = 0; bi < SCRIPT[ci].beats.length; bi++) {
       const beat = SCRIPT[ci].beats[bi];
-      const sents = splitSentences(beat.vo);
+      const sents = beat.vo && beat.vo.trim() ? splitSentences(beat.vo) : [];
       for (let si = 0; si < sents.length; si++) {
         const key = `${keyCiFor(SCRIPT[ci], ci)}-${bi}-${si}`; // U7: stable VO namespace
         const wav = path.join(VOICE_DIR, `${key}.mp3`);
@@ -230,8 +230,8 @@ async function fetchVoiceCache(SCRIPT) {
   for (let ci = 0; ci < SCRIPT.length; ci++) {
     for (let bi = 0; bi < SCRIPT[ci].beats.length; bi++) {
       const beat = SCRIPT[ci].beats[bi];
-      const sents = splitSentences(beat.vo);
-      for (let si = 0; si < sents.length; si++) lines.push({ key: `${keyCiFor(chapter, ci)}-${bi}-${si}`, text: sents[si] }); // U7: stable VO namespace
+      const sents = beat.vo && beat.vo.trim() ? splitSentences(beat.vo) : [];
+      for (let si = 0; si < sents.length; si++) lines.push({ key: `${keyCiFor(SCRIPT[ci], ci)}-${bi}-${si}`, text: sents[si] }); // U7: stable VO namespace
     }
   }
   const todo = lines.filter((l) => !fs.existsSync(path.join(VOICE_DIR, `${l.key}.mp3`)));
@@ -517,7 +517,7 @@ async function mixAudioFull(OUT, tl) {
         .filter(({ b, ci, c, bi }) => splitSentences(b.vo).some((_, si) => !manifest.lines[`${keyCiFor(c, ci)}-${bi}-${si}`]))
     : [];
   void unvoicedKeys; // counted below via the mp3 cache itself
-  const expected = sd0.SCRIPT.reduce((a, c) => a + c.beats.reduce((x, b) => x + splitSentences(b.vo).length, 0), 0);
+  const expected = sd0.SCRIPT.reduce((a, c) => a + c.beats.reduce((x, b) => x + (b.vo && b.vo.trim() ? splitSentences(b.vo).length : 0), 0), 0);
   const cached = fs.existsSync(VOICE_DIR)
     ? fs.readdirSync(VOICE_DIR).filter((f) => f.endsWith('.mp3')).length : 0;
   if (WITH_VOICE && cached < expected && !flag('allow-silent-lines')) {
